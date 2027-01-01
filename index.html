@@ -30,7 +30,6 @@
   <script type="module">
     const sema = ['https', '://'].join('');
     const cdnKok = sema + 'esm.sh';
-    const anahtar = '22fb0e06-0267-4bc4-b5de-8f9c5e0905ca';
     const ustVeriAdresi = new URL('metadata/001.json', window.location.href).href;
 
     const agSecimi = document.getElementById('agSecimi');
@@ -73,39 +72,21 @@
           import(`${cdnKok}/@metaplex-foundation/mpl-core@1.2.0`)
         ]);
 
-        const dugumListesi = ag === 'mainnet'
-          ? [
-              sema + ['mainnet', 'helius-rpc', 'com'].join('.') + '/?api-key=' + anahtar,
-              sema + ['api', 'mainnet-beta', 'solana', 'com'].join('.')
-            ]
-          : [
-              sema + ['devnet', 'helius-rpc', 'com'].join('.') + '/?api-key=' + anahtar,
-              sema + ['api', 'devnet', 'solana', 'com'].join('.')
-            ];
+        const dugum = ag === 'mainnet'
+          ? sema + ['api', 'mainnet-beta', 'solana', 'com'].join('.')
+          : sema + ['api', 'devnet', 'solana', 'com'].join('.');
 
-        let varlik = null;
-        let sonHata = null;
-        for (const dugum of dugumListesi) {
-          try {
-            const umi = createUmi(dugum)
-              .use(walletAdapterIdentity(cuzdan))
-              .use(mplCore());
-            varlik = generateSigner(umi);
-            durum.textContent = 'Cüzdan işlem onayı bekleniyor...';
-            await create(umi, {
-              asset: varlik,
-              name: ustVeri.name,
-              uri: ustVeriAdresi
-            }).sendAndConfirm(umi);
-            break;
-          } catch (e) {
-            sonHata = e;
-            varlik = null;
-          }
-        }
-        if (!varlik) {
-          throw sonHata || new Error('Basım işlemi tamamlanamadı.');
-        }
+        const umi = createUmi(dugum)
+          .use(walletAdapterIdentity(cuzdan))
+          .use(mplCore());
+        const varlik = generateSigner(umi);
+
+        durum.textContent = 'Cüzdan işlem onayı bekleniyor...';
+        await create(umi, {
+          asset: varlik,
+          name: ustVeri.name,
+          uri: ustVeriAdresi
+        }).sendAndConfirm(umi);
 
         durum.textContent = `Basım tamamlandı (${ag}). Varlık adresi: ${varlik.publicKey}`;
       } catch (hata) {
