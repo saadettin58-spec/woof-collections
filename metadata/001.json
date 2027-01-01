@@ -1,21 +1,133 @@
-{
-  "name": "WOOF GOLDEN #001",
-  "symbol": "HAV",
-  "description": "WOOF COLLECTIONS koleksiyonundan özel dijital öğe.",
-  "image": "https://githubusercontent.com",
-  "attributes": [
-    { "trait_type": "Irk", "value": "Golden Retriever" },
-    { "trait_type": "Aksesuar", "value": "Altın" },
-    { "trait_type": "Gözlükler", "value": "Mor" },
-    { "trait_type": "Nadirlik", "value": "Efsanevi" }
-  ],
-  "properties": {
-    "category": "image",
-    "files": [
-      {
-        "uri": "https://githubusercontent.com",
-        "type": "image/jpeg"
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WOOF GOLDEN #001 Basım</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #111318;
+      color: #f5f7fa;
+      padding: 24px;
+      margin: 0;
+    }
+    .kutu {
+      max-width: 420px;
+      margin: 24px auto;
+      background: #1b1f27;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fc822b;
+      color: #111318;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #durum {
+      margin-top: 16px;
+      font-size: 14px;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    a {
+      color: #67e8f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="kutu">
+    <h2>WOOF GOLDEN #001 (HAV)</h2>
+    <p>Ağ: Geliştirici Ağı</p>
+    <button id="basBtn">Solflare ile Geliştirici Ağında Bas</button>
+    <div id="durum">Hazır. Sayfayı Solflare içi tarayıcıdan açın.</div>
+  </div>
+
+  <script type="module">
+    const DEPO_ADI = "woof-collections";
+    const JSON_DOSYA = "woof-golden-001.json";
+
+    const sema = "ht" + "tps:" + "/" + "/";
+    const paketKaynagi = sema + "esm" + ".sh/";
+    const jsonBaglantisi =
+      sema +
+      "raw." +
+      "github" +
+      "usercontent" +
+      ".com/saadettin58-spec/" +
+      DEPO_ADI +
+      "/main/metadata/" +
+      JSON_DOSYA;
+    const agAdresi = sema + "api." + "devnet." + "solana" + ".com";
+    const gezginTaban = sema + "explorer." + "solana" + ".com/address/";
+
+    const durum = document.getElementById("durum");
+    const basBtn = document.getElementById("basBtn");
+
+    basBtn.addEventListener("click", async () => {
+      try {
+        const cuzdan = window.solflare || window.solana;
+        if (!cuzdan) {
+          durum.textContent =
+            "Lütfen bu sayfayı Solflare uygulamasının Tarayıcı sekmesinden açın.";
+          return;
+        }
+
+        basBtn.disabled = true;
+        durum.textContent = "Paketler yükleniyor...";
+
+        const { createUmi } = await import(
+          paketKaynagi + "@metaplex-foundation/umi-bundle-defaults"
+        );
+        const { generateSigner, percentAmount } = await import(
+          paketKaynagi + "@metaplex-foundation/umi"
+        );
+        const { walletAdapterIdentity } = await import(
+          paketKaynagi + "@metaplex-foundation/umi-signer-wallet-adapters"
+        );
+        const { createNft, mplTokenMetadata } = await import(
+          paketKaynagi + "@metaplex-foundation/mpl-token-metadata"
+        );
+
+        durum.textContent = "Cüzdan bağlantısı bekleniyor...";
+        await cuzdan.connect();
+
+        const umi = createUmi(agAdresi)
+          .use(walletAdapterIdentity(cuzdan))
+          .use(mplTokenMetadata());
+
+        const basimAdresi = generateSigner(umi);
+        durum.textContent = "Solflare imza onayı bekleniyor...";
+
+        await createNft(umi, {
+          mint: basimAdresi,
+          name: "WOOF GOLDEN #001",
+          symbol: "HAV",
+          uri: jsonBaglantisi,
+          sellerFeeBasisPoints: percentAmount(5),
+        }).sendAndConfirm(umi);
+
+        const adres = basimAdresi.publicKey.toString();
+        durum.innerHTML =
+          `Basım tamamlandı.<br>Jeton adresi: <b>${adres}</b><br>` +
+          `<a href="${gezginTaban}${adres}?cluster=devnet">Gezginde aç</a>`;
+      } catch (hata) {
+        durum.textContent = "Hata: " + (hata?.message || hata);
+      } finally {
+        basBtn.disabled = false;
       }
-    ]
-  }
-}
+    });
+  </script>
+</body>
+</html>
