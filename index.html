@@ -41,9 +41,12 @@
       dugme.disabled = true;
       const ag = agSecimi.value;
       try {
-        const cuzdan = window.solflare || (window.solana && window.solana.isSolflare ? window.solana : null);
+        const cuzdan =
+          (window.phantom && window.phantom.solana) ||
+          window.solflare ||
+          (window.solana && (window.solana.isPhantom || window.solana.isSolflare) ? window.solana : null);
         if (!cuzdan) {
-          durum.textContent = 'Solflare algılanamadı. Sayfayı Solflare tarayıcısında aç.';
+          durum.textContent = 'Cüzdan algılanamadı. Sayfayı Phantom veya Solflare tarayıcısında aç.';
           return;
         }
 
@@ -88,7 +91,7 @@
               .use(walletAdapterIdentity(cuzdan))
               .use(mplCore());
             varlik = generateSigner(umi);
-            durum.textContent = 'Solflare işlem onayı bekleniyor...';
+            durum.textContent = 'Cüzdan işlem onayı bekleniyor...';
             await create(umi, {
               asset: varlik,
               name: ustVeri.name,
