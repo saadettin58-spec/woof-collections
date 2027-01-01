@@ -2,7 +2,7 @@
   "name": "WOOF GOLDEN #001",
   "symbol": "HAV",
   "description": "WOOF COLLECTIONS koleksiyonundan özel dijital öğe",
-  "image": "https://github.io",
+  "image": "https://arweave.net",
   "attributes": [
     { "trait_type": "Irk", "value": "Golden Retriever" },
     { "trait_type": "Aksesuar", "value": "Altın" },
@@ -12,8 +12,8 @@
   "properties": {
     "files": [
       {
-        "uri": "https://github.io",
-        "type": "image/png"
+        "uri": "https://arweave.net",
+        "type": "image/jpeg"
       }
     ]
   }
