@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solana Test Bakiye Kontrolü</title>
+</head>
+<body>
+  <h2>Solana Geliştirici Test Ağı Bakiye Kontrolü</h2>
+  <input id="adres" placeholder="Herkese açık Solana adresinizi yapıştırın" style="width:100%;padding:8px;" />
+  <button id="sorgula" style="margin-top:8px;padding:8px 16px;">Bakiyeyi göster</button>
+  <p id="sonuc"></p>
+
+  <script>
+    document.getElementById("sorgula").onclick = async () => {
+      const adres = document.getElementById("adres").value.trim();
+      const sonuc = document.getElementById("sonuc");
+      if (!adres) {
+        sonuc.textContent = "Önce herkese açık Solana adresinizi girin.";
+        return;
+      }
+      sonuc.textContent = "Sorgulanıyor...";
+      const yanit = await fetch("https://solana.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [adres] })
+      });
+      const veri = await yanit.json();
+      if (veri.result) {
+        sonuc.textContent = "Bakiye: " + (veri.result.value / 1e9) + " test birimi";
+      } else {
+        sonuc.textContent = "Adres okunamadı, kontrol edip tekrar deneyin.";
+      }
+    };
+  </script>
+</body>
+</html>
