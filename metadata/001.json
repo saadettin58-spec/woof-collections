@@ -1,0 +1,11 @@
+{
+  "name": "WOOF GOLDEN #001",
+  "symbol": "WOOF",
+  "description": "A unique golden dog from WOOF COLLECTIONS.",
+  "attributes": [
+    {"trait_type": "Breed", "value": "Golden Retriever"},
+    {"trait_type": "Accessory", "value": "Gold Crown"},
+    {"trait_type": "Glasses", "value": "Purple"},
+    {"trait_type": "Rarity", "value": "Legendary"}
+  ]
+}
