@@ -34,7 +34,7 @@
       const satilan = parcalar.filter(p => p.satildi);
       const kazanilanSol = satilan.reduce((t, p) => t + p.fiyatSol, 0);
       const yuzde = Math.min(100, Math.round((kazanilanSol / hedefSol) * 100));
-      const kurMetni = solTry ? `1 SOL ≈ ${solTry.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺` : 'Kur yüklenemedi';
+      const kurMetni = solTry ? `1 SOL ≈ ${solTry.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺` : 'Kur yükleniyor...';
       const tlKarsilik = solTry ? ` (${(kazanilanSol * solTry).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺)` : '';
 
       document.getElementById('ozet').innerHTML = `
@@ -61,7 +61,8 @@
     }
 
     ciz(null);
-    fetch('https://coingecko.com')
+    const kurAdresi = ['https://api', 'coingecko', 'com/api/v3/simple/price?ids=solana&vs_currencies=try'].join('.');
+    fetch(kurAdresi)
       .then(r => r.json())
       .then(v => ciz(v && v.solana && v.solana.try ? v.solana.try : null))
       .catch(() => {});
