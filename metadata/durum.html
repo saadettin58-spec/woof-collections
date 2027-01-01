@@ -7,10 +7,11 @@
   <style>
     body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 16px; }
     .kutu { max-width: 440px; margin: 24px auto; background: #1f2937; padding: 18px; border-radius: 12px; }
-    .satir { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #374151; font-size: 15px; }
+    .satir { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #374151; font-size: 15px; gap: 8px; }
     .cubuk-dis { background: #374151; height: 12px; border-radius: 999px; overflow: hidden; margin-top: 10px; }
     .cubuk-ic { background: #10b981; height: 100%; }
     .not { font-size: 13px; color: #9ca3af; margin-top: 12px; line-height: 1.5; }
+    .baglanti { color: #34d399; text-decoration: none; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -24,29 +25,46 @@
 
   <script>
     const parcalar = [
-      { ad: 'WOOF GOLDEN #001', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false },
-      { ad: 'WOOF GOLDEN #002', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false }
+      { ad: 'WOOF GOLDEN #001', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false, link: 'https://magiceden.io' },
+      { ad: 'WOOF GOLDEN #002', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false, link: 'https://magiceden.io' }
     ];
     const hedefSol = 0.20;
 
-    const satilan = parcalar.filter(p => p.satildi);
-    const kazanilanSol = satilan.reduce((t, p) => t + p.fiyatSol, 0);
-    const yuzde = Math.min(100, Math.round((kazanilanSol / hedefSol) * 100));
+    function ciz(solTry) {
+      const satilan = parcalar.filter(p => p.satildi);
+      const kazanilanSol = satilan.reduce((t, p) => t + p.fiyatSol, 0);
+      const yuzde = Math.min(100, Math.round((kazanilanSol / hedefSol) * 100));
+      const kurMetni = solTry ? `1 SOL ≈ ${solTry.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺` : 'Kur yüklenemedi';
+      const tlKarsilik = solTry ? ` (${(kazanilanSol * solTry).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺)` : '';
 
-    document.getElementById('ozet').innerHTML = `
-      <div class="satir"><span>Toplam listelenen</span><b>${parcalar.length} NFT</b></div>
-      <div class="satir"><span>Satılan</span><b>${satilan.length} / ${parcalar.length}</b></div>
-      <div class="satir"><span>Net gelir</span><b>${kazanilanSol.toFixed(3)} SOL</b></div>
-      <div class="satir"><span>$HAV havuz hedefi</span><b>${hedefSol.toFixed(2)} SOL (%${yuzde})</b></div>
-    `;
-    document.getElementById('ilerleme').style.width = yuzde + '%';
+      document.getElementById('ozet').innerHTML = `
+        <div class="satir"><span>Canlı kur</span><b>${kurMetni}</b></div>
+        <div class="satir"><span>Toplam listelenen</span><b>${parcalar.length} NFT</b></div>
+        <div class="satir"><span>Satılan</span><b>${satilan.length} / ${parcalar.length}</b></div>
+        <div class="satir"><span>Net gelir</span><b>${kazanilanSol.toFixed(3)} SOL${tlKarsilik}</b></div>
+        <div class="satir"><span>$HAV havuz hedefi</span><b>${hedefSol.toFixed(2)} SOL (%${yuzde})</b></div>
+      `;
+      document.getElementById('ilerleme').style.width = yuzde + '%';
 
-    document.getElementById('liste').innerHTML = parcalar.map(p => `
-      <div class="satir">
-        <span>${p.ad}</span>
-        <b>${p.satildi ? 'Satıldı' : p.aliciFiyatSol + ' SOL (Satışta)'}</b>
-      </div>
-    `).join('');
+      document.getElementById('liste').innerHTML = parcalar.map(p => {
+        const tlEtiket = solTry ? ` · ~${(p.aliciFiyatSol * solTry).toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺` : '';
+        return `
+          <div class="satir">
+            <div>
+              <div>${p.ad}</div>
+              <a class="baglanti" href="${p.link}" target="_blank" rel="noopener">Magic Eden sayfası ↗</a>
+            </div>
+            <b>${p.satildi ? 'Satıldı' : p.aliciFiyatSol + ' SOL' + tlEtiket}</b>
+          </div>
+        `;
+      }).join('');
+    }
+
+    ciz(null);
+    fetch('https://coingecko.com')
+      .then(r => r.json())
+      .then(v => ciz(v && v.solana && v.solana.try ? v.solana.try : null))
+      .catch(() => {});
   </script>
 </body>
 </html>
