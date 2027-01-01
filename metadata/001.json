@@ -8,5 +8,14 @@
     { "trait_type": "Aksesuar", "value": "Altın" },
     { "trait_type": "Gözlükler", "value": "Mor" },
     { "trait_type": "Nadirlik", "value": "Efsanevi" }
-  ]
+  ],
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "https://githubusercontent.com",
+        "type": "image/jpeg"
+      }
+    ]
+  }
 }
