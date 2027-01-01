@@ -1,0 +1,15 @@
+{
+  "name": "WOOF COLLECTIONS",
+  "symbol": "HAV",
+  "description": "WOOF COLLECTIONS resmi Solana Metaplex Core koleksiyonu",
+  "image": "https://github.io",
+  "properties": {
+    "files": [
+      {
+        "uri": "https://github.io",
+        "type": "image/jpeg"
+      }
+    ],
+    "category": "image"
+  }
+}
