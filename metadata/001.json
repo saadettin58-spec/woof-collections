@@ -2,7 +2,8 @@
   "name": "WOOF GOLDEN #001",
   "symbol": "HAV",
   "description": "WOOF COLLECTIONS koleksiyonundan özel dijital parça",
-  "image": "https://saadettin58-spec.github.io/woof-collections/1798774016799.jpg,
+  "image": "https://saadettin58-spec.github.io/woof-collections/1798774016799.jpg",
+  
   
   "attributes": [
     {
@@ -25,8 +26,9 @@
   "properties": {
     "files": [
       {
-        "uri": "https://saadettin58-spec.github.io/woof-collections/1798774016799.jpg,
+                "uri": "https://saadettin58-spec.github.io/woof-collections/1798774016799.jpg",
         
+      
         "type": "image/jpeg"
       }
     ],
