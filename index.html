@@ -3,35 +3,73 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Solana Test Bakiye Kontrolü</title>
+  <title>WOOF GOLDEN #001 Basım</title>
+  <style>
+    body { font-family: sans-serif; background: #111318; color: #f5f7fa; padding: 24px; }
+    .kutu { max-width: 420px; margin: 0 auto; background: #1b1f27; padding: 20px; border-radius: 12px; }
+    button { width: 100%; padding: 14px; margin-top: 12px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    #basBtn { background: #fc822b; color: #111318; }
+    #durum { margin-top: 16px; font-size: 14px; word-break: break-all; line-height: 1.5; }
+    a { color: #67e8f9; }
+  </style>
 </head>
 <body>
-  <h2>Solana Geliştirici Test Ağı Bakiye Kontrolü</h2>
-  <input id="adres" placeholder="Herkese açık Solana adresinizi yapıştırın" style="width:100%;padding:8px;" />
-  <button id="sorgula" style="margin-top:8px;padding:8px 16px;">Bakiyeyi göster</button>
-  <p id="sonuc"></p>
+  <div class="kutu">
+    <h2>WOOF GOLDEN #001 (HAV)</h2>
+    <p>Ağ: Geliştirici Ağı</p>
+    <button id="basBtn">Solflare ile Geliştirici Ağında Bas</button>
+    <div id="durum">Hazır. Sayfayı Solflare içi tarayıcıdan açın.</div>
+  </div>
 
-  <script>
-    document.getElementById("sorgula").onclick = async () => {
-      const adres = document.getElementById("adres").value.trim();
-      const sonuc = document.getElementById("sonuc");
-      if (!adres) {
-        sonuc.textContent = "Önce herkese açık Solana adresinizi girin.";
-        return;
+  <script type="module">
+    import { createUmi } from "https://esm.sh";
+    import { generateSigner, percentAmount } from "https://esm.sh";
+    import { walletAdapterIdentity } from "https://esm.sh";
+    import { createNft, mplTokenMetadata } from "https://esm.sh";
+
+    const JSON_BAGLANTISI =
+      "https://githubusercontent.com";
+
+    const durum = document.getElementById("durum");
+    const basBtn = document.getElementById("basBtn");
+
+    basBtn.addEventListener("click", async () => {
+      try {
+        const cuzdan = window.solflare || window.solana;
+        if (!cuzdan) {
+          durum.textContent = "Lütfen bu sayfayı Solflare uygulamasının Tarayıcı sekmesinden açın.";
+          return;
+        }
+
+        basBtn.disabled = true;
+        durum.textContent = "Cüzdan bağlantısı bekleniyor...";
+        await cuzdan.connect();
+
+        const umi = createUmi("https://solana.com")
+          .use(walletAdapterIdentity(cuzdan))
+          .use(mplTokenMetadata());
+
+        const basimAdresi = generateSigner(umi);
+        durum.textContent = "Solflare imza onayı bekleniyor...";
+
+        await createNft(umi, {
+          mint: basimAdresi,
+          name: "WOOF GOLDEN #001",
+          symbol: "HAV",
+          uri: JSON_BAGLANTISI,
+          sellerFeeBasisPoints: percentAmount(5),
+        }).sendAndConfirm(umi);
+
+        const adres = basimAdresi.publicKey.toString();
+        durum.innerHTML =
+          `Basım tamamlandı.<br>Jeton adresi: <b>${adres}</b><br>` +
+          `<a href="https://solana.com{adres}?cluster=devnet">Gezginde aç</a>`;
+      } catch (hata) {
+        durum.textContent = "Hata: " + (hata?.message || hata);
+      } finally {
+        basBtn.disabled = false;
       }
-      sonuc.textContent = "Sorgulanıyor...";
-      const yanit = await fetch("https://solana.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [adres] })
-      });
-      const veri = await yanit.json();
-      if (veri.result) {
-        sonuc.textContent = "Bakiye: " + (veri.result.value / 1e9) + " test birimi";
-      } else {
-        sonuc.textContent = "Adres okunamadı, kontrol edip tekrar deneyin.";
-      }
-    };
+    });
   </script>
 </body>
 </html>
