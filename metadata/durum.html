@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOOF COLLECTIONS - Durum Göstergesi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 16px; }
+    .kutu { max-width: 440px; margin: 24px auto; background: #1f2937; padding: 18px; border-radius: 12px; }
+    .satir { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #374151; font-size: 15px; }
+    .cubuk-dis { background: #374151; height: 12px; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .cubuk-ic { background: #10b981; height: 100%; }
+    .not { font-size: 13px; color: #9ca3af; margin-top: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="kutu">
+    <h2>WOOF COLLECTIONS Göstergesi</h2>
+    <div id="ozet"></div>
+    <div class="cubuk-dis"><div id="ilerleme" class="cubuk-ic"></div></div>
+    <div id="liste" style="margin-top:12px;"></div>
+    <p class="not">Bir parça satıldığında kod içindeki <b>satildi: false</b> değerini <b>true</b> yapıp kaydet.</p>
+  </div>
+
+  <script>
+    const parcalar = [
+      { ad: 'WOOF GOLDEN #001', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false },
+      { ad: 'WOOF GOLDEN #002', fiyatSol: 0.05, aliciFiyatSol: 0.051, satildi: false }
+    ];
+    const hedefSol = 0.20;
+
+    const satilan = parcalar.filter(p => p.satildi);
+    const kazanilanSol = satilan.reduce((t, p) => t + p.fiyatSol, 0);
+    const yuzde = Math.min(100, Math.round((kazanilanSol / hedefSol) * 100));
+
+    document.getElementById('ozet').innerHTML = `
+      <div class="satir"><span>Toplam listelenen</span><b>${parcalar.length} NFT</b></div>
+      <div class="satir"><span>Satılan</span><b>${satilan.length} / ${parcalar.length}</b></div>
+      <div class="satir"><span>Net gelir</span><b>${kazanilanSol.toFixed(3)} SOL</b></div>
+      <div class="satir"><span>$HAV havuz hedefi</span><b>${hedefSol.toFixed(2)} SOL (%${yuzde})</b></div>
+    `;
+    document.getElementById('ilerleme').style.width = yuzde + '%';
+
+    document.getElementById('liste').innerHTML = parcalar.map(p => `
+      <div class="satir">
+        <span>${p.ad}</span>
+        <b>${p.satildi ? 'Satıldı' : p.aliciFiyatSol + ' SOL (Satışta)'}</b>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>
