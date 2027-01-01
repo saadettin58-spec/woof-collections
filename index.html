@@ -1,3 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOOF GOLDEN #001 (HAV)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f4f5; margin: 0; padding: 16px; }
+    .kart { max-width: 420px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 12px; }
+    img { width: 100%; border-radius: 8px; margin-bottom: 12px; display: block; }
+    select, button { width: 100%; padding: 14px; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    select { border: 1px solid #d4d4d8; margin-bottom: 10px; background: #fff; }
+    button { border: 0; background: #111; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    #durum { margin-top: 14px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="kart">
+    <img src="1798774016799.jpg" alt="WOOF GOLDEN #001" />
+    <h2>WOOF GOLDEN #001 (HAV)</h2>
+    <select id="agSecimi">
+      <option value="devnet">Geliştirici ağı (devnet) - Ücretsiz</option>
+      <option value="mainnet">Ana ağ (mainnet) - ~0.003 SOL</option>
+    </select>
+    <button id="basDugmesi">Metaplex Core ile Bas</button>
+    <div id="durum">Hazır. Önce geliştirici ağında dene.</div>
+  </div>
+
+  <script type="module">
+    const sema = ['https', '://'].join('');
+    const cdnKok = sema + 'esm.sh';
+    const anahtar = '22fb0e06-0267-4bc4-b5de-8f9c5e0905ca';
+    const ustVeriAdresi = new URL('metadata/001.json', window.location.href).href;
+
+    const agSecimi = document.getElementById('agSecimi');
+    const dugme = document.getElementById('basDugmesi');
+    const durum = document.getElementById('durum');
+
+    dugme.addEventListener('click', async () => {
+      dugme.disabled = true;
+      const ag = agSecimi.value;
+      try {
+        const cuzdan = window.solflare || (window.solana && window.solana.isSolflare ? window.solana : null);
+        if (!cuzdan) {
+          durum.textContent = 'Solflare algılanamadı. Sayfayı Solflare tarayıcısında aç.';
+          return;
+        }
+
+        durum.textContent = 'Cüzdan bağlantısı isteniyor...';
+        await cuzdan.connect();
+
+        durum.textContent = 'Üst veri okunuyor...';
+        const yanit = await fetch(ustVeriAdresi, { cache: 'no-store' });
+        if (!yanit.ok) {
+          throw new Error(`Üst veri okunamadı (${yanit.status})`);
+        }
+        const ustVeri = await yanit.json();
+
         durum.textContent = 'Basım modülleri yükleniyor...';
         const [
           { createUmi },
@@ -44,3 +103,14 @@
         if (!varlik) {
           throw sonHata || new Error('Basım işlemi tamamlanamadı.');
         }
+
+        durum.textContent = `Basım tamamlandı (${ag}). Varlık adresi: ${varlik.publicKey}`;
+      } catch (hata) {
+        durum.textContent = `Hata: ${hata && hata.message ? hata.message : hata}`;
+      } finally {
+        dugme.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
