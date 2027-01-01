@@ -20,26 +20,38 @@
     <div id="durum">Hazır. Cüzdan bağlantısı bekleniyor...</div>
   </div>
 
-  <script type="module">
-    import { createUmi } from 'https://esm.sh';
-    import { walletAdapterIdentity } from 'https://esm.sh';
-    import { generateSigner } from 'https://esm.sh';
-    import { create, mplCore } from 'https://esm.sh';
-
+  <script>
     const dugme = document.getElementById('basDugmesi');
     const durum = document.getElementById('durum');
 
+    window.addEventListener('error', (olay) => {
+      durum.textContent = 'Sayfa hatası: ' + (olay.message || 'Bilinmeyen hata');
+    });
+
     dugme.addEventListener('click', async () => {
       try {
-        const cuzdan = window.solflare;
+        const cuzdan = window.solflare || (window.solana && window.solana.isSolflare ? window.solana : null);
         if (!cuzdan) {
-          durum.textContent = 'Bu sayfayı Solflare uygulama içi tarayıcısında açın.';
+          durum.textContent = 'Solflare algılanamadı. Sayfayı Solflare Keşfet tarayıcısında açıp yenileyin.';
           return;
         }
 
         dugme.disabled = true;
-        durum.textContent = 'Cüzdan bağlantısı isteniyor...';
+        durum.textContent = 'Solflare bağlantı penceresi açılıyor...';
         await cuzdan.connect();
+
+        durum.textContent = 'Cüzdan bağlandı. Basım modülleri yükleniyor...';
+        const [
+          { createUmi },
+          { walletAdapterIdentity },
+          { generateSigner },
+          { create, mplCore }
+        ] = await Promise.all([
+          import('https://esm.sh'),
+          import('https://esm.sh'),
+          import('https://esm.sh'),
+          import('https://esm.sh')
+        ]);
 
         const umi = createUmi('https://solana.com')
           .use(mplCore())
