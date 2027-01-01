@@ -1,11 +1,12 @@
 {
   "name": "WOOF GOLDEN #001",
-  "symbol": "WOOF",
-  "description": "A unique golden dog from WOOF COLLECTIONS.",
+  "symbol": "HAV",
+  "description": "WOOF COLLECTIONS koleksiyonundan özel dijital öğe.",
+  "image": "https://githubusercontent.com",
   "attributes": [
-    {"trait_type": "Breed", "value": "Golden Retriever"},
-    {"trait_type": "Accessory", "value": "Gold Crown"},
-    {"trait_type": "Glasses", "value": "Purple"},
-    {"trait_type": "Rarity", "value": "Legendary"}
+    { "trait_type": "Irk", "value": "Golden Retriever" },
+    { "trait_type": "Aksesuar", "value": "Altın" },
+    { "trait_type": "Gözlükler", "value": "Mor" },
+    { "trait_type": "Nadirlik", "value": "Efsanevi" }
   ]
 }
