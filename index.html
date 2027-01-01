@@ -30,6 +30,7 @@
   <script type="module">
     const sema = ['https', '://'].join('');
     const cdnKok = sema + 'esm.sh';
+    const mainnetRpc = 'BURAYA_HELIUS_RPC_URL';
     const ustVeriAdresi = new URL('metadata/001.json', window.location.href).href;
 
     const agSecimi = document.getElementById('agSecimi');
@@ -73,7 +74,7 @@
         ]);
 
         const dugum = ag === 'mainnet'
-          ? sema + ['api', 'mainnet-beta', 'solana', 'com'].join('.')
+          ? mainnetRpc
           : sema + ['api', 'devnet', 'solana', 'com'].join('.');
 
         const umi = createUmi(dugum)
