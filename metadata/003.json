@@ -1,0 +1,33 @@
+{
+  "name": "WOOF GOLDEN #003",
+  "symbol": "HAV",
+  "description": "WOOF COLLECTIONS koleksiyonundan özel dijital parça",
+  "image": "https://github.io",
+  "attributes": [
+    {
+      "trait_type": "Irk",
+      "value": "Golden Retriever"
+    },
+    {
+      "trait_type": "Aksesuar",
+      "value": "Bronz"
+    },
+    {
+      "trait_type": "Gözlükler",
+      "value": "Yeşil"
+    },
+    {
+      "trait_type": "Nadirlik",
+      "value": "Özel"
+    }
+  ],
+  "properties": {
+    "files": [
+      {
+        "uri": "https://github.io",
+        "type": "image/jpeg"
+      }
+    ],
+    "category": "image"
+  }
+}
