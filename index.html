@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WOOF GOLDEN #001 (HAV) - Geliştirici Ağı</title>
+  <title>WOOF GOLDEN #001 (HAV) - Ana Ağ</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #f4f4f5; margin: 0; padding: 16px; }
     .kart { max-width: 420px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 12px; }
@@ -15,15 +15,15 @@
 <body>
   <div class="kart">
     <h2>WOOF GOLDEN #001 (HAV)</h2>
-    <p>Ağ: Solana Geliştirici Ağı (devnet)</p>
-    <button id="basDugmesi">Solflare ile Geliştirici Ağında Başlat</button>
+    <p>Ağ: Solana Ana Ağ (mainnet)</p>
+    <button id="basDugmesi">Solflare ile Ana Ağda Kontrol Et</button>
     <div id="durum">Hazır. Cüzdan bağlantısı bekleniyor.</div>
   </div>
 
   <script type="module">
     const cdnKok = 'https://esm.sh';
     const agAdresi = 'https://helius-rpc.com';
-    const ustVeriAdresi = new URL('metadata/001.json', window.location.href).href;
+    const ustVeriAdresi = 'https://github.io';
 
     const dugme = document.getElementById('basDugmesi');
     const durum = document.getElementById('durum');
@@ -39,7 +39,6 @@
 
         durum.textContent = 'Cüzdan bağlantısı isteniyor...';
         await cuzdan.connect();
-        const adres = cuzdan.publicKey.toString();
 
         durum.textContent = 'Üst veri dosyası kontrol ediliyor...';
         const yanit = await fetch(ustVeriAdresi);
@@ -48,12 +47,13 @@
         }
         const ustVeri = await yanit.json();
 
-        durum.textContent = 'Geliştirici ağına bağlanılıyor...';
-        const { Connection } = await import(`${cdnKok}/@solana/web3.js@1.95.8`);
+        durum.textContent = 'Ana ağ bakiyesi okunuyor...';
+        const { Connection, LAMPORTS_PER_SOL } = await import(`${cdnKok}/@solana/web3.js@1.95.8`);
         const baglanti = new Connection(agAdresi, 'confirmed');
-        const { blockhash } = await baglanti.getLatestBlockhash('confirmed');
+        const lamport = await baglanti.getBalance(cuzdan.publicKey, 'confirmed');
+        const sol = lamport / LAMPORTS_PER_SOL;
 
-        durum.textContent = `Hazır: ${ustVeri.name} | Cüzdan: ${adres.slice(0, 6)}...${adres.slice(-4)} | Blok özeti: ${blockhash.slice(0, 8)}...`;
+        durum.textContent = `Ana ağ hazır: ${ustVeri.name} | Bakiye: ${sol.toFixed(4)} SOL`;
       } catch (hata) {
         durum.textContent = `Hata: ${hata && hata.message ? hata.message : hata}`;
       } finally {
